@@ -49,6 +49,8 @@
 #include "native-state-win32.h"
 #elif GLMARK2_USE_NULL
 #include "native-state-null.h"
+#elif GLMARK2_USE_GLFW
+#include "native-state-glfw.h"
 #endif
 
 #if GLMARK2_USE_EGL
@@ -57,6 +59,8 @@
 #include "gl-state-glx.h"
 #elif GLMARK2_USE_WGL
 #include "gl-state-wgl.h"
+#elif GLMARK2_USE_GLFW
+#include "gl-state-glfw.h"
 #endif
 
 using std::vector;
@@ -174,6 +178,8 @@ main(int argc, char *argv[])
     NativeStateWin32 native_state;
 #elif GLMARK2_USE_NULL
     NativeStateNull native_state;
+#elif GLMARK2_USE_GLFW
+    NativeStateGLFW native_state;
 #endif
 
     if (!Options::parse_args(argc, argv))
@@ -221,6 +227,8 @@ main(int argc, char *argv[])
     GLStateGLX gl_state;
 #elif GLMARK2_USE_WGL
     GLStateWGL gl_state;
+#elif GLMARK2_USE_GLFW
+    GLStateGLFW gl_state;
 #elif GLMARK2_USE_FBO
     GLStateFBO gl_state;
 #endif

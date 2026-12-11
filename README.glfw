@@ -1,0 +1,30 @@
+glmark2 with a GLFW window and context
+=====================================
+
+This branch adds a GLFW back end, so glmark2 runs where it has no native one,
+in particular macOS. It was written to benchmark MooGL (an OpenGL 4.6 on Metal
+implementation for macOS, whose GLFW build draws through MooGL), and works with
+any GLFW 3.3 or later that gives a desktop OpenGL 2.1+ compatibility context.
+It holds no MooGL source.
+
+  src/native-state-glfw.{h,cpp}   NativeStateGLFW: the window
+  src/gl-state-glfw.{h,cpp}       GLStateGLFW: its context and GL loading
+  src/main.cpp                    selects them with -DGLMARK2_USE_GLFW
+
+There is no meson flavor for it yet. A direct build (the "common_sources" list
+from src/meson.build, then):
+
+  defs="-DGLMARK2_USE_GL -DGLMARK2_USE_GLFW -DUSE_EXCEPTIONS \
+        -DGLMARK_VERSION=\"2023.01-glfw\" -DGLMARK2_EXECUTABLE=\"glmark2\" \
+        -DGLMARK_DATA_PATH=R\"($PWD/data)\""
+  incs="-Isrc -Isrc/libmatrix -Isrc/glad/include -Isrc/scene-ideas \
+        -Isrc/scene-terrain -I<glfw>/include -I<libpng>/include -I<libjpeg>/include"
+  c++ -std=c++17 -O2 $defs $incs -c <each common source, src/main.cpp,
+      src/native-state-glfw.cpp, src/gl-state-glfw.cpp>
+  cc -O2 -Isrc/glad/include -c src/glad/src/gl.c
+  c++ -o glmark2 *.o -lpng -ljpeg -L<glfw>/lib -lglfw
+
+--size is in framebuffer pixels: on a display with a content scale of 2 the
+window opens at half that many screen units. GLMARK2_GLFW_REAL_SOURCE_LENGTH=1
+turns off the work-around for implementations that report the length of a
+rewritten shader source (see src/gl-state-glfw.cpp).
